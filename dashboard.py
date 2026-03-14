@@ -9,7 +9,6 @@ from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.inspection import permutation_importance
 
-# Настройка страницы
 st.set_page_config(
     page_title="Байкал: Модель хлорофилла", page_icon="🌊", layout="wide"
 )
@@ -18,10 +17,6 @@ st.title("🌊 Прогнозирование хлорофилла в озере
 st.markdown(
     "Точка 1 (глубина 0м) | Модель: HistGradientBoosting | Кросс-валидация: Leave-One-Year-Out"
 )
-
-# =================================================================
-# ВАШ КОД ЗАГРУЗКИ ДАННЫХ И ОБУЧЕНИЯ МОДЕЛИ
-# =================================================================
 
 # --- Пути к данным ---
 y1_path = "C:/Users/fusb1/Desktop/После Рыбки/Y_глубины/Y1_(глубина_=_0).csv"
@@ -32,7 +27,7 @@ s1_path = "C:/Users/fusb1/Desktop/Для диплома/Для_диплома_к
 s2_path = "C:/Users/fusb1/Desktop/Для диплома/Для_диплома_комп/ОЧИЩЕНО_4500_матрица_из_ячеек_все_годы.csv"
 s3_path = "C:/Users/fusb1/Desktop/Для диплома/Для_диплома_комп/ОЧИЩЕНО_6000_матрица_из_ячеек_все_годы.csv"
 
-# --- Загрузка y1 ---
+
 df_y = pd.read_csv(y1_path)
 df_y.columns = ["date", "chlorophyll"]
 df_y["date"] = pd.to_datetime(df_y["date"])
@@ -45,7 +40,6 @@ df_y["chlorophyll"] = (
 df_y["chlorophyll"] = pd.to_numeric(df_y["chlorophyll"], errors="coerce")
 
 
-# --- Загрузка R1, R2, R3 ---
 def load_r(path, name):
     df = pd.read_csv(path)
     df = df[["date", "chla_mean"]]
@@ -59,7 +53,6 @@ r2 = load_r(r2_path, "R2")
 r3 = load_r(r3_path, "R3")
 
 
-# --- Загрузка S1, S2, S3 ---
 def load_s(path, name):
     df = pd.read_csv(path)
     df["date"] = pd.to_datetime(df["date"])
@@ -119,11 +112,8 @@ mse_by_year = (
 mse_by_year.columns = ["year", "MSE"]
 mse_by_year["MSE"] = mse_by_year["MSE"].round(4)
 
-# =================================================================
-# ДАШБОРД
-# =================================================================
 
-# --- САЙДБАР С ИНФОРМАЦИЕЙ ---
+# ИНФОРМАЦИЯ
 st.sidebar.header("📊 О датасете")
 st.sidebar.metric("Количество наблюдений", f"{len(df)}")
 st.sidebar.metric("Количество признаков", f"{X.shape[1]:,}")
@@ -140,7 +130,6 @@ year_counts = df["date"].dt.year.value_counts().sort_index()
 for year, count in year_counts.items():
     st.sidebar.text(f"{year}: {count} точек")
 
-# --- ОСНОВНАЯ ЧАСТЬ ---
 
 # 1. Временной ряд
 st.subheader("📈 Динамика: реальные vs предсказанные значения")
@@ -229,16 +218,14 @@ st.subheader("🌟 Важность признаков (топ-15)")
 # Обучаем модель на всех данных
 model.fit(X, y)
 
-# Для HistGradientBoostingRegressor используем permutation importance
 with st.spinner("Вычисление важности признаков..."):
-    # Используем permutation importance для вычисления важности
     perm_importance = permutation_importance(
         model,
         X,
         y,
-        n_repeats=5,  # количество повторений
+        n_repeats=5,  
         random_state=42,
-        n_jobs=-1,  # использовать все ядра
+        n_jobs=-1,  
     )
     importances = perm_importance.importances_mean
 
@@ -256,7 +243,6 @@ if len(feature_imp) == 0:
         "Не удалось вычислить важность признаков. Возможно, все признаки имеют низкую важность."
     )
 else:
-    # Укорачиваем длинные названия
     feature_imp["Признак_короткий"] = feature_imp["Признак"].apply(
         lambda x: x[:30] + "..." if len(x) > 30 else x
     )
